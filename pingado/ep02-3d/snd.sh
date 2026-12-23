@@ -1,0 +1,1 @@
+python3 mix.py && ffmpeg -v error -y -f f32le -ar 48000 -ac 1 -i mix.f32 -af "loudnorm=I=-15:TP=-1.5:LRA=9,aresample=48000,volume=1.5dB,alimiter=limit=0.78:level=0" -ac 2 mix.wav && ffmpeg -nostats -i mix.wav -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:"
