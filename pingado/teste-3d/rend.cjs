@@ -1,0 +1,6 @@
+// node rend.cjs w list|a:b:step[:off] outdir
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const [,,w,spec,out]=process.argv;fs.mkdirSync(out,{recursive:true});const [a,b,st]=spec.split(':').map(Number);const L=spec.includes(':')?[]:spec.split(',').map(Number);if(!L.length)for(let i=a;i<b;i+=st)L.push(i);
+const s=http.createServer((q,r)=>{const f=path.join(__dirname,q.url.split('?')[0]);fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.html')?'text/html':'application/octet-stream'});r.end(d)})}).listen(0);
+const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage();p.on('console',m=>{if(!/GPU stall|PCFSoft/.test(m.text()))console.log(m.text().slice(0,300))});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto(`http://localhost:${s.address().port}/film.html?w=${w}`);await p.waitForFunction('window.done',null,{timeout:30000});const t=Date.now();for(const i of L){const d=await p.evaluate(`frame(${i})`);fs.writeFileSync(path.join(out,String(i).padStart(4,'0')+'.jpg'),Buffer.from(d.split(',')[1],'base64'))}console.log(L.length,'frames',(Date.now()-t)/L.length|0,'ms/f');await br.close();s.close()})()
