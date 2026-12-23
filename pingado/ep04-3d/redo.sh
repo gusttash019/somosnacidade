@@ -1,0 +1,1 @@
+cd "$(dirname "$0")/r"; (for r in "791 881" "1220 1579"; do set -- $r; for((a=$1;a<$2;a+=45));do b=$((a+45));echo "$a:$((b<$2?b:$2)):1";done;done) | xargs -P4 -I{} node rend.cjs 1080 {} fr; cd ..; bash enc.sh
