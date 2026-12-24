@@ -1,0 +1,1 @@
+import fs from 'fs';let t=0,o=[];for(const m of fs.readFileSync('shots.js','utf8').matchAll(/^sh\(([\d.]+),/gm)){const n=Math.floor(m[1]*30+.5);o.push([t,n]);t+=n}console.error(t,t/30);const f=process.argv[2].split(',').map(Number);const L=[];for(const [a,n] of o)for(const q of f)L.push(a+Math.min(n-1,Math.round(n*q)));fs.writeFileSync('lst.txt',L.join(','))
